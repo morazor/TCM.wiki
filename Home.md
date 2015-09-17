@@ -30,7 +30,9 @@ CONS:
 
 [utils.js](https://github.com/morazor/TCM/blob/master/js/utils.js) has some general utility functions that we will be using.
 
-[skeleton.js](https://github.com/morazor/TCM/blob/master/js/skeleton.js) has utility functions for handling skeletons.
+[skeleton.js](https://github.com/morazor/TCM/blob/master/js/skeleton.js) has some utility functions for handling skeletons.
+
+[base-classes.js](https://github.com/morazor/TCM/blob/master/js/base-classes.js) has the _13Sprite class that handles animations.
 
 ## Bones
 
@@ -79,7 +81,7 @@ You can put as a first element 'rect' to draw a rectangle instead of a simple li
 
 ![Lightbulb](http://morazor.altervista.org/js13klib/img/lightbulb.png)
 
-### Object structure
+### Bone object structure
 
 We have an image, we have to make sure that it can rotate. Also translate may be useful. Also other things I'll explain later. The base bone object looks like this:
 
@@ -108,7 +110,7 @@ Some of these things may look weird but they will become clear when we see how t
 
 The skeleton is a tree structure made on bones. Each children bone starts where the parent end.
 
-### Object structure
+### Skeleton object structure
 
 Let's add some properties to the bone object to handle children bones:
 
@@ -161,8 +163,72 @@ After init we can draw the skeleton on the canvas with this function:
 
     _13SkelDraw(_ctx, _skeleton);
 
-As you can see there's a red bigger rectangle at a 45° degrees angle and a smaller blue rectangle starting at the end of it and at a 90° angle with the red one.
-
 [The two rectangles example on JSFiddle](http://jsfiddle.net/morazor/m1dn1s3t/)
 
 ![Two rectangles](http://morazor.altervista.org/js13klib/img/tworect.png)
+
+As you can see there's a red bigger rectangle at a 45° degrees angle and a smaller blue rectangle starting at the end of it and at a 90° angle with the red one.
+
+Now let's put things in motion.
+
+## Animation
+
+Animations are basically functions that change the bones' rotation over time. The skeleton and a set of animation objects are passed as parameters to the _13Sprite class that handles animation-related stuff.
+
+### Base function
+
+When we need to draw a frame on the canvas we will need to change the bones rotation to let it animate. We need a function that gets the skeleton and the moment in the animation's duration time as parameters and sets the bones accordingly. It's something like this:
+
+    function (skeleton, animval) {
+        skeleton.bones.bone_0[0].rot += animval * 0.5;
+        skeleton.bones.bone_1[0].rot -= animval;
+
+        return skeleton;
+    }
+
+About the parameters:
+
+* **skeleton**: it's the skeleton that the function must modify.
+* **animval**: it's a 0 to 1 value that tells in what moment of the animation we are (0: start, 1: end).
+
+What we are doing here is just modifing the two rectangles' rotation based on the animval parameter. In this way their rotation will change as the animation progresses.
+
+### Sprite object structure
+
+An animation object has an animation function but also other things: duration, if it must loop or not and a name. Let's put it all together and let's create a _13Sprite object that will handle all this stuff:
+
+var _animSprite = _13Sprite({
+    skel: _skeleton, // the two rectangles from the previous example
+    anim: {
+        'test': {
+            dur: 2000,
+            loop: true,
+            trans: function (skeleton, animval) {
+                    skeleton.bones.bone_0[0].rot += animval * 0.5;
+                    skeleton.bones.bone_1[0].rot -= animval;
+
+                    return skeleton;
+                }
+            }
+        }
+    });
+
+### Refreshing and rendering
+
+Now we have a _13Sprite object. But how it works?
+
+First of all we have to set the animation playing:
+
+    _animSprite.play('test');
+
+Then we have to set up a simple interval. For each cycle we have to tell the sprite object that some time has passed and to refresh the skeleton's bones rotations accordingly. This will call the animation function of the active animation with the proper animval parameter.
+
+    _animSprite.refresh(30);
+
+Finally we draw the skeleton to our canvas:
+
+    _animSprite.render(_ctx);
+
+Take a look at the result and the full code in this [JSFiddle](http://jsfiddle.net/morazor/35euvvnw/1/).
+
+As you can see the rectangles will rotate and jump back to the starting position. But there's something more. You may notice that when the animation goes back doesn't go instantly to the starting position but there are a couple of frames in the middle. That's because the sprite object also takes care of easing a bit the bones' rotations. It may seem not very noticeable but actually makes the animation feel more natural and smooth.
