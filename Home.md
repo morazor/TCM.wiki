@@ -232,6 +232,8 @@ Finally we draw the skeleton to our canvas:
 
 Take a look at the result and the full code in this [JSFiddle](http://jsfiddle.net/morazor/35euvvnw/1/).
 
+![Two rectangles animation](http://morazor.altervista.org/js13klib/img/tworectanim.gif)
+
 As you can see the rectangles will rotate and jump back to the starting position. But there's something more. You may notice that when the animation goes back doesn't go instantly to the starting position but there are a couple of frames in the middle. That's because the sprite object also takes care of easing a bit the bones' rotations. It may seem not very noticeable but actually makes the animation feel more natural and smooth.
 
 ## A semi-decent example
@@ -355,6 +357,8 @@ That's it! Let's add this to our animation:
     skeleton.bones.body[0].y += _bodyBounce * 20;
 
 So here it is, our animation. You can see it in this [JSFiddle](http://jsfiddle.net/morazor/pufhrdom/7/).
+
+![Running legs](http://morazor.altervista.org/js13klib/img/run.gif)
 
 It's still not so cool, but the animation looks smooth. There's hope!
 
