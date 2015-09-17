@@ -3,7 +3,7 @@
 Some people liked the animations of this game. So it may be nice to write a bit about it.
 The animation used is the so-called "skeletal animation", which is the way 3D models are animated. The web is full of documentation about this subject.
 
-The aim of this guide is to explain how my implementation works and how to use it. It's on MIT license, so you are free to use it in your game if you like. Also, I want this guide to be simple and down-to-earth.
+The aim of this guide is to explain how my implementation works and how to use it. It's on MIT license, so you are free to use it in your game if you like. Also, I want this guide to be as simple as possible.
 
 ### Basic concepts
 
@@ -102,9 +102,10 @@ Let's have a look at these properties:
 * **x** and **y**: offset from the starting point.
 * **size**: the length of the bone. The paths in the path object will be scaled to this size.
 * **rot**: the rotation of the bone.
-* **path**: an array of path objects. The paths will be scaled to the size property, so [0, 0] is the starting point of the bone and [0, 1] is the ending point of the bone. It may look messy, but it's actually useful because you can change the size of a bone and the path will scale accordingly.
+* **path**: an array of path objects. The paths will be scaled to the size property, so [0, 0] is the starting point of the bone and [0, 1] is the ending point of the bone. It's quite useful because you can change the size of a bone and the path will scale accordingly.
+This also mean that x = 0 is the center of the bone. So if you want to draw a rectangle from the starting point to the ending point that is centered on the bone you must start at x = -0.2 and make it 0.4 width.
 
-Some of these things may look weird but they will become clear when we see how the skeleton works. I hope so at least.
+Some of these things may look weird but they will become clear when we see how the skeleton works. Or at least, I hope so.
 
 ## Skeleton
 
