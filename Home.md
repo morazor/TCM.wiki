@@ -362,4 +362,4 @@ It's still not so cool, but the animation looks smooth. There's hope!
 
 I hope I've been clear. Really. I also hope that this may help someone developing something cool :) 
 
-Anyway: if you find a typo or you have questions, just tweet me.
+Anyway: if you find a typo or you have questions, just [tweet me](https://twitter.com/MarcoEmiliozzi).
