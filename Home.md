@@ -34,7 +34,7 @@ CONS:
 
 ## Bones
 
-So: bones are rotating images. You can actually use an image file or you can draw something on a canvas. For this game I have used canvas drawing because of the 13kB limitation.
+Bones are just images that can be rotated around. You can actually use an image file or you can draw something on a canvas. For this game I have used canvas drawing because of the 13kB limitation.
 I have made a simple but powerful function handling all the path drawing stuff:
  
     funciton _13Path(ctx, pathObj)
