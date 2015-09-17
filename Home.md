@@ -29,6 +29,7 @@ CONS:
 ### Files implementing this stuff
 
 [utils.js](https://github.com/morazor/TCM/blob/master/js/utils.js) has some general utility functions that we will be using.
+
 [skeleton.js](https://github.com/morazor/TCM/blob/master/js/skeleton.js) has utility functions for handling skeletons.
 
 ## Bones
@@ -36,20 +37,39 @@ CONS:
 So: bones are rotating images. You can actually use an image file or you can draw something on a canvas. For this game I have used canvas drawing because of the 13kB limitation.
 I have made a simple but powerful function handling all the path drawing stuff:
  
-funciton _13Path(ctx, pathObj)
+    funciton _13Path(ctx, pathObj)
 
 The ctx parameter is the canvas context you want to draw to. The pathObj is an object describing the path and it must be something like this:
 
-{ c: 'red', // color
-p: [ // points in the path
-   [ 0, 0 ],
-   [ 0, 100 ],
-   [ 100, 100 ],
-   [ 100, 0 ]
-]}
+    { c: 'red', // fill color
+    p: [ // points in the path
+        [ 0, 0 ],
+        [ 0, 100 ],
+        [ 100, 100 ],
+        [ 100, 0 ]
+    ]}
 
-This draws a simple square. But the p array supports also arcs, rectangles, bezier curves. So you can draw a red square also like this:
+This draws a simple square: the p array is just a sequence of coordinates that are used as parameters for lineTo calls on the canvas context.
 
-[ 'rect', 0, 0, 100, 100 ]
+But the p array supports also arcs, rectangles, bezier curves. So you can draw a red square also like this:
 
+    { c: 'red', // color
+        p: [ 'rect', 0, 0, 100, 100 ]
+    ]}
 
+You can put as a first element 'rect' to draw a rectangle instead of a simple line. Arcs and bezier curves work in a similar fashion. So: how many _13Path calls you need to draw a light bulb? Just 2 of them:
+
+    _13Path(_ctx, { c: 'yellow', p: [
+    	    [100, 300],
+    	    ['arc', 150, 150, 100, PI - 0.3, 0.3],
+            [200, 300]
+        ]});
+
+    _13Path(_ctx, { c: '#dddddd', p: [
+    	    [100, 300],
+    	    [100, 350],
+    	    ['bez', 100, 400, 200, 400, 200, 350],
+	        [200, 300],
+        ]});
+
+[The lightbulb example on JSFiddle](http://jsfiddle.net/morazor/6tzbf8bL/1/)
