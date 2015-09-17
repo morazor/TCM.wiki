@@ -233,3 +233,133 @@ Finally we draw the skeleton to our canvas:
 Take a look at the result and the full code in this [JSFiddle](http://jsfiddle.net/morazor/35euvvnw/1/).
 
 As you can see the rectangles will rotate and jump back to the starting position. But there's something more. You may notice that when the animation goes back doesn't go instantly to the starting position but there are a couple of frames in the middle. That's because the sprite object also takes care of easing a bit the bones' rotations. It may seem not very noticeable but actually makes the animation feel more natural and smooth.
+
+## A semi-decent example
+
+But this is all really ugly. Let's try to do something that remotely looks like a person running.
+
+For the sake of simplicity, I'll use a skeleton made just by a body and the legs. Also, I will use a very simple and basic texture for all the bones.
+So let's start from the texture:
+
+    var _basePath = [
+        { c: 'red', p: [ 
+            [ 'arc', 0, 0, 0.3, 0, PI, true ],
+            [ 'arc', 0, 1, 0.2, PI, 0, true ],
+        ]}
+    ]
+
+It's just something with round ends.
+
+Now, let's build the skeleton. We need a body, two tighs attached to it and two calves, one for each tigh:
+
+    var _skeleton = {
+    	name: 'body',
+        x: 250,
+        y:  100,
+        size: 130,
+        rot: 0,
+        path: _basePath,
+        under: false,
+	z: 1,
+        link: [ {
+	    name: 'leg',
+            x: 0,
+            y:  0,
+            size: 90,
+            rot: -0.2,
+            path: _basePath,
+            link: [ {
+                name: 'leg_1',
+                x: 0,
+                y:  0,
+                size: 60,
+                rot: 0.1,
+                path: _basePath
+            } ]
+        }, {
+            name: 'leg',
+            x: 0,
+            y:  0,
+            size: 90,
+            rot: 0,
+            path: _basePath,
+            z: 2,
+            under: true,
+            link: [ {
+                name: 'leg_1',
+                x: 0,
+                y:  0,
+                size: 60,
+                rot: 0.1,
+                z: 2,
+                path: _basePath
+            } ]
+        } ]
+    };
+
+Notice how one of the legs has the under property set to true because it has to be rendered behind the body.
+
+You may also have noticed a z property. This is not about a fully working layer handling, this stuff doesn't do that. You can just set if a child goes under or on top of the parent, which is quite ugly and leads to some hacks to make a complex animation work. This z property is just a darkening effect on the texture to make it look on another layer.
+
+Our base skeleton will look like this:
+
+![Legs](http://morazor.altervista.org/js13klib/img/legs.png)
+
+Still ugly and unimpressive. Let's try to work some magic.
+
+How a person runs? Let's think about it.
+
+Your upper leg swings back and forth. Your lower leg goes straight and bends.
+
+So our first deduction is:
+* Upper leg rotation has to go from -0.5 to 0.5
+* Lower leg rotation has to go from 0 to 0.8
+
+Fine, let's try it. But how? Let's consider the upper leg. It has to go from -0.5 to 0.5, so we can just add the animation time parameter to -0.5 but it won't work because it will go all the way back and go back to the starting position. Also the movement would be very unnatural because it will just swing at the same speed for all the animation duration.
+
+But we do have a math function that swings back and forth with a smooth and lovely curve. It goes full speed then slows, then turns back and so on. 
+
+    Math.sin(animVal * PI * 2)
+
+It's just perfect for this. It will go 0 to 1, 1 to -1 and back to 0 in a continous and fluid motion.
+
+The problem looks solved, but not yet. In fact it's fine for the upper leg but what about the lower leg? We can do the same but, let's look again at how a person runs.
+
+When your upper leg is at the front, your lower leg is mostly bent. When the upper leg goes back at the middle, your lower leg is straight. Then the upper leg goes back and the lower bends again. When your upper leg goes forward and is at the middle, your lower leg is fully bent.
+
+It may sound complicated, but it's not. Your lower leg is just making what the upper leg does but with a delay. To be precise, it's 1/4 backwards in the loop. So it's enough to do this:
+
+    Math.sin(animval * PI * 2 - PI / 2)
+
+The same things but 1/4 later. That's it for one of the legs. What about the other? It will just move in the opposite way. So our animation function looks like this:
+
+    var _legRot = Math.sin(animval * PI * 2);
+    var _kneeRot = Math.sin(animval * PI * 2 - PI / 2);
+
+    skeleton.bones.leg[0].rot = _legRot * 0.5;
+    skeleton.bones.leg[1].rot = -_legRot * 0.5;
+    skeleton.bones.leg_1[0].rot = 0.4 + _kneeRot * 0.4;
+    skeleton.bones.leg_1[1].rot = 0.4 - _kneeRot * 0.4;
+
+Let's add some details. While running your body will be a bit bent forward. It will also move a bit up and down. But how?
+
+When one of your legs pushes on the ground your body will go up, then gravity will pull it down. It will go up fast, slow, go back down accelerating. Then it will be pushed up again and so on. It's just like something bouncing, when it is at 0 his speed just reverses instantly to go up again.
+
+    Math.abs(Math.sin(animval * PI * 2))
+
+That's it! Let's add this to our animation:
+
+    var _bodyBounce =  -Math.abs(_legRot);
+                
+    skeleton.bones.body[0].rot = 0.1 + 0.1 * _bodyBounce;
+    skeleton.bones.body[0].y += _bodyBounce * 20;
+
+So here it is, our animation. You can see it in this [JSFiddle](http://jsfiddle.net/morazor/pufhrdom/7/)
+
+It's still not so cool, but the animation looks smooth. There's hope!
+
+## Conclusion
+
+I hope I've been clear. Really. I also hope that this may help someone developing something cool :) 
+
+Anyway: if you find a typo or you have questions, just tweet me.
