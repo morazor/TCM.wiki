@@ -76,3 +76,93 @@ You can put as a first element 'rect' to draw a rectangle instead of a simple li
         ]});
 
 [The lightbulb example on JSFiddle](http://jsfiddle.net/morazor/6tzbf8bL/1/)
+
+![Lightbulb](http://morazor.altervista.org/js13klib/img/lightbulb.png)
+
+### Object structure
+
+We have an image, we have to make sure that it can rotate. Also translate may be useful. Also other things I'll explain later. The base bone object looks like this:
+
+    {
+        x: 100,
+        y:  100,
+        size: 100,
+        rot: -0.25 * PI,
+        path: [
+            { c: 'red', p: [ 
+            	[ 'rect', -0.2, 0, 0.4, 1 ]
+            ]}
+        ]
+    }
+
+Let's have a look at these properties:
+
+* **x** and **y**: offset from the starting point.
+* **size**: the length of the bone. The paths in the path object will be scaled to this size.
+* **rot**: the rotation of the bone.
+* **path**: an array of path objects. The paths will be scaled to the size property, so [0, 0] is the starting point of the bone and [0, 1] is the ending point of the bone. It may look messy, but it's actually useful because you can change the size of a bone and the path will scale accordingly.
+
+Some of these things may look weird but they will become clear when we see how the skeleton works. I hope so at least.
+
+## Skeleton
+
+The skeleton is a tree structure made on bones. Each children bone starts where the parent end.
+
+### Object structure
+
+Let's add some properties to the bone object to handle children bones:
+
+    {
+        name: 'bone_0',
+        x: 100,
+        y:  100,
+        size: 100,
+        rot: -0.25 * PI,
+        path: [
+            { c: 'red', p: [ 
+            	[ 'rect', -0.2, 0, 0.4, 1 ]
+            ]}
+        ],
+        under: false,
+        link: [ {
+            name: 'bone_1',
+            x: 0,
+            y:  0,
+            size: 70,
+            rot: PI * 0.5,
+            path: [
+                { c: 'blue', p: [ 
+            	    [ 'rect', -0.2, 0, 0.4, 1 ]
+                ]}
+            ]
+        } ]
+    };
+
+* **name**: the name of the bone. It will be useful to get a bone by its name and not by following the path in the tree.
+* **under**: if it's true the bone will be drawn behind the parent.
+* **link**: the list of the children of this bone.
+
+That's it. Let's see it actually drawn on a canvas.
+
+### Drawing a skeleton
+
+It's a recursive function that must translate and rotate according to the bone object, draw the image and recurse on child nodes. Nothing exceptional and it's also easier with the functions we have in the skeleton.js file.
+
+First of all anyway we need to do some initialization on the skeleton using this function:
+
+    _13SkelInit(_skeleton);
+
+This function will do 2 things:
+
+* Paths get drawn on a canvas, which is stored in the **texture** property.
+* A **bones** property is created in the root bone of the skeleton. It's an object where you can find the bones by their name, for example: _skeleton.bones.bone_0 will be an array with all the bones named "bone_0"
+
+After init we can draw the skeleton on the canvas with this function:
+
+    _13SkelDraw(_ctx, _skeleton);
+
+As you can see there's a red bigger rectangle at a 45° degrees angle and a smaller blue rectangle starting at the end of it and at a 90° angle with the red one.
+
+[The two rectangles example on JSFiddle](http://jsfiddle.net/morazor/m1dn1s3t/)
+
+![Two rectangles](http://morazor.altervista.org/js13klib/img/tworect.png)
