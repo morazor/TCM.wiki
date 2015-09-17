@@ -197,13 +197,13 @@ What we are doing here is just modifing the two rectangles' rotation based on th
 
 An animation object has an animation function but also other things: duration, if it must loop or not and a name. Let's put it all together and let's create a _13Sprite object that will handle all this stuff:
 
-var _animSprite = _13Sprite({
-    skel: _skeleton, // the two rectangles from the previous example
-    anim: {
-        'test': {
-            dur: 2000,
-            loop: true,
-            trans: function (skeleton, animval) {
+    var _animSprite = _13Sprite({
+        skel: _skeleton, // the two rectangles from the previous example
+        anim: {
+            'test': {
+                dur: 2000,
+                loop: true,
+                trans: function (skeleton, animval) {
                     skeleton.bones.bone_0[0].rot += animval * 0.5;
                     skeleton.bones.bone_1[0].rot -= animval;
 
