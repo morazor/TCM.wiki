@@ -354,7 +354,7 @@ That's it! Let's add this to our animation:
     skeleton.bones.body[0].rot = 0.1 + 0.1 * _bodyBounce;
     skeleton.bones.body[0].y += _bodyBounce * 20;
 
-So here it is, our animation. You can see it in this [JSFiddle](http://jsfiddle.net/morazor/pufhrdom/7/)
+So here it is, our animation. You can see it in this [JSFiddle](http://jsfiddle.net/morazor/pufhrdom/7/).
 
 It's still not so cool, but the animation looks smooth. There's hope!
 
