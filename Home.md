@@ -362,4 +362,8 @@ It's still not so cool, but the animation looks smooth. There's hope!
 
 I hope I've been clear. Really. I also hope that this may help someone developing something cool :) 
 
+This is not a full guide, there are some features implemented that I didn't write about. For example there's support for playing multiple animations combining them together,  animations at different speeds, animations with an external parameter, chained animations...
+
+But it is supposed to be just an introduction. You can take a look at source code (it's kinda messy sometimes but I've made my best to make it readable and properly commented).
+
 Anyway: if you find a typo or you have questions, just [tweet me](https://twitter.com/MarcoEmiliozzi).
