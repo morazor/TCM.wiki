@@ -3,7 +3,7 @@
 Some people liked the animations of this game. So it may be nice to write a bit about it.
 The animation used is the so-called "skeletal animation", which is the way 3D models are animated. The web is full of documentation about this subject.
 
-The aim of this guide is to explain how my implementation works and how to use it. It's on MIT license, so you are free to use it in your game if you like. Also, I want this guide to be as simple as possible.
+The aim of this guide is to explain how my implementation works and how to use it. It's not a fully working skeletal animation library, but it's on MIT license, so you are free to modify it and to use it in your game if you like.
 
 ### Basic concepts
 
@@ -173,9 +173,9 @@ Now let's put things in motion.
 
 Animations are basically functions that change the bones' rotation over time. The skeleton and a set of animation objects are passed as parameters to the _13Sprite class that handles animation-related stuff.
 
-### Base function
+### Transformation function
 
-When we need to draw an animation frame on the canvas we will need to change the bones rotation to let the skeleton animate. We need a function that gets the base skeleton and the moment in the animation's duration as parameters and sets the bones accordingly. It's something like this:
+When we need to draw an animation frame on the canvas we will need to change the bones rotation to let the skeleton animate. We need a transformation function that gets the base skeleton and the moment in the animation's duration as parameters and sets the bones accordingly. It's something like this:
 
     function (skeleton, animval) {
         skeleton.bones.bone_0[0].rot += animval * 0.5;
@@ -193,7 +193,7 @@ What we are doing here is just modifing the two rectangles' rotation based on th
 
 ### Sprite object structure
 
-An animation object has an animation function but also other things: duration, if it must loop or not and a name. Let's put it all together and let's create a _13Sprite object that will handle all this stuff:
+An animation object has a transformation function but also other things: duration, if it must loop or not and a name. Let's put it all together and let's create a _13Sprite object that will handle all this stuff:
 
     var _animSprite = _13Sprite({
         skel: _skeleton, // the two rectangles from the previous example
