@@ -7,7 +7,7 @@ The aim of this guide is to explain how my implementation works and how to use i
 
 ### Basic concepts
 
-This kind of animation is called "skeletal" because it works on a skeleton. The skeleton is just a tree structure made on bones. The bones are just images that can be rotated around. Basically it's like an implementation of how this thing works:
+This kind of animation is called "skeletal" because it works on a skeleton. The skeleton is just a tree structure made on bones. The bones are segments that can be rotated around their starting point. Each bone starts where its parent bone ends. Each bone has a texture that is rendered on top of it. Basically it's an implementation of how this thing works:
 
 <img alt="Wooden mannequin" width="300" src="https://upload.wikimedia.org/wikipedia/commons/f/f5/Gliederpuppe.png"/>
 
@@ -36,7 +36,7 @@ CONS:
 
 ## Bones
 
-Bones are just images that can be rotated around. You can actually use an image file or you can draw something on a canvas. For this game I have used canvas drawing because of the 13kB limitation.
+The bones are segments that can be rotated around their starting point. Each bone has a texture that is rendered on top of it. You can actually use an image file or you can draw something on a canvas. For this game I have used canvas drawing because of the 13kB limitation.
 
 ### Drawing
 
@@ -58,8 +58,9 @@ This draws a simple square: the p array is just a sequence of coordinates that a
 
 But the p array supports also arcs, rectangles, bezier curves. So you can draw a red square also like this:
 
-    { c: 'red', // color
-        p: [ 'rect', 0, 0, 100, 100 ]
+    { c: 'red',
+    p: [ 
+        [ 'rect', 0, 0, 100, 100 ]
     ]}
 
 You can put as a first element 'rect' to draw a rectangle instead of a simple line. Arcs and bezier curves work in a similar fashion. So: how many _13Path calls you need to draw a light bulb? Just 2 of them:
@@ -74,7 +75,7 @@ You can put as a first element 'rect' to draw a rectangle instead of a simple li
     	    [100, 300],
     	    [100, 350],
     	    ['bez', 100, 400, 200, 400, 200, 350],
-	        [200, 300],
+    	    [200, 300],
         ]});
 
 [The lightbulb example on JSFiddle](http://jsfiddle.net/morazor/6tzbf8bL/1/)
@@ -83,11 +84,9 @@ You can put as a first element 'rect' to draw a rectangle instead of a simple li
 
 ### Bone object structure
 
-We have an image, we have to make sure that it can rotate. Also translate may be useful. Also other things I'll explain later. The base bone object looks like this:
+We have an image, we have to make sure that it can rotate. The base bone object looks like this:
 
     {
-        x: 100,
-        y:  100,
         size: 100,
         rot: -0.25 * PI,
         path: [
@@ -99,17 +98,16 @@ We have an image, we have to make sure that it can rotate. Also translate may be
 
 Let's have a look at these properties:
 
-* **x** and **y**: offset from the starting point.
-* **size**: the length of the bone. The paths in the path object will be scaled to this size.
+* **size**: the length of the bone. The path objects in the path array will be scaled to this value.
 * **rot**: the rotation of the bone.
 * **path**: an array of path objects. The paths will be scaled to the size property, so [0, 0] is the starting point of the bone and [0, 1] is the ending point of the bone. It's quite useful because you can change the size of a bone and the path will scale accordingly.
-This also mean that x = 0 is the center of the bone. So if you want to draw a rectangle from the starting point to the ending point that is centered on the bone you must start at x = -0.2 and make it 0.4 width.
+This also mean that the texture is centered on x = 0. So if you want to draw a rectangle from the starting point to the ending point that is centered on the bone you must start at x = -0.2 and make it 0.4 width.
 
 Some of these things may look weird but they will become clear when we see how the skeleton works. Or at least, I hope so.
 
 ## Skeleton
 
-The skeleton is a tree structure made on bones. Each children bone starts where the parent end.
+The skeleton is a tree structure made on bones. Each bone starts where its parent bone ends.
 
 ### Skeleton object structure
 
@@ -123,7 +121,7 @@ Let's add some properties to the bone object to handle children bones:
         rot: -0.25 * PI,
         path: [
             { c: 'red', p: [ 
-            	[ 'rect', -0.2, 0, 0.4, 1 ]
+                [ 'rect', -0.2, 0, 0.4, 1 ]
             ]}
         ],
         under: false,
@@ -142,6 +140,7 @@ Let's add some properties to the bone object to handle children bones:
     };
 
 * **name**: the name of the bone. It will be useful to get a bone by its name and not by following the path in the tree.
+* **x** and **y**: offset between the starting point of the bone and the ending point of the parent.
 * **under**: if it's true the bone will be drawn behind the parent.
 * **link**: the list of the children of this bone.
 
@@ -168,8 +167,6 @@ After init we can draw the skeleton on the canvas with this function:
 
 ![Two rectangles](http://morazor.altervista.org/js13klib/img/tworect.png)
 
-As you can see there's a red bigger rectangle at a 45° degrees angle and a smaller blue rectangle starting at the end of it and at a 90° angle with the red one.
-
 Now let's put things in motion.
 
 ## Animation
@@ -178,7 +175,7 @@ Animations are basically functions that change the bones' rotation over time. Th
 
 ### Base function
 
-When we need to draw a frame on the canvas we will need to change the bones rotation to let it animate. We need a function that gets the skeleton and the moment in the animation's duration time as parameters and sets the bones accordingly. It's something like this:
+When we need to draw an animation frame on the canvas we will need to change the bones rotation to let the skeleton animate. We need a function that gets the base skeleton and the moment in the animation's duration as parameters and sets the bones accordingly. It's something like this:
 
     function (skeleton, animval) {
         skeleton.bones.bone_0[0].rot += animval * 0.5;
@@ -301,7 +298,7 @@ Now, let's build the skeleton. We need a body, two tighs attached to it and two 
 
 Notice how one of the legs has the under property set to true because it has to be rendered behind the body.
 
-You may also have noticed a z property. This is not about a fully working layer handling, this stuff doesn't do that. You can just set if a child goes under or on top of the parent, which is quite ugly and leads to some hacks to make a complex animation work. This z property is just a darkening effect on the texture to make it look on another layer.
+You may also have noticed a z property. This is not about a fully working layer handling, this stuff doesn't do that. You can just set if a child goes under or on top of the parent, which is quite ugly and leads to some hacks to make a complex animation work. This z property is just a darkening effect on the texture to make it look like it's on another layer.
 
 Our base skeleton will look like this:
 
@@ -314,26 +311,26 @@ How a person runs? Let's think about it.
 Your upper leg swings back and forth. Your lower leg goes straight and bends.
 
 So our first deduction is:
-* Upper leg rotation has to go from -0.5 to 0.5
-* Lower leg rotation has to go from 0 to 0.8
+* Upper leg rotation goes from -0.5 to 0.5
+* Lower leg rotation goes from 0 to 0.8
 
 Fine, let's try it. But how? Let's consider the upper leg. It has to go from -0.5 to 0.5, so we can just add the animation time parameter to -0.5 but it won't work because it will go all the way back and go back to the starting position. Also the movement would be very unnatural because it will just swing at the same speed for all the animation duration.
 
 But we do have a math function that swings back and forth with a smooth and lovely curve. It goes full speed then slows, then turns back and so on. 
 
-    Math.sin(animVal * PI * 2)
+    Math.sin(animval * PI * 2)
 
 It's just perfect for this. It will go 0 to 1, 1 to -1 and back to 0 in a continous and fluid motion.
 
 The problem looks solved, but not yet. In fact it's fine for the upper leg but what about the lower leg? We can do the same but, let's look again at how a person runs.
 
-When your upper leg is at the front, your lower leg is mostly bent. When the upper leg goes back at the middle, your lower leg is straight. Then the upper leg goes back and the lower bends again. When your upper leg goes forward and is at the middle, your lower leg is fully bent.
+When your upper leg is at the front, your lower leg is bent. When the upper leg goes back at the middle, your lower leg is straight. Then the upper leg goes back and the lower bends again. When your upper leg goes forward and is at the middle, your lower leg is fully bent.
 
 It may sound complicated, but it's not. Your lower leg is just making what the upper leg does but with a delay. To be precise, it's 1/4 backwards in the loop. So it's enough to do this:
 
     Math.sin(animval * PI * 2 - PI / 2)
 
-The same things but 1/4 later. That's it for one of the legs. What about the other? It will just move in the opposite way. So our animation function looks like this:
+The same things but 1/4 of a loop later. That's it for one of the legs. What about the other? It will just move in the opposite way. So our animation function looks like this:
 
     var _legRot = Math.sin(animval * PI * 2);
     var _kneeRot = Math.sin(animval * PI * 2 - PI / 2);
@@ -345,9 +342,9 @@ The same things but 1/4 later. That's it for one of the legs. What about the oth
 
 Let's add some details. While running your body will be a bit bent forward. It will also move a bit up and down. But how?
 
-When one of your legs pushes on the ground your body will go up, then gravity will pull it down. It will go up fast, slow, go back down accelerating. Then it will be pushed up again and so on. It's just like something bouncing, when it is at 0 his speed just reverses instantly to go up again.
+When one of your legs pushes on the ground your body will go up, then gravity will pull it down. It will go up fast, slow, go back down accelerating. Then it will be pushed up again and so on. It's just like something bouncing, when it hits the ground his speed just reverses instantly to go up again.
 
-    Math.abs(Math.sin(animval * PI * 2))
+    -Math.abs(Math.sin(animval * PI * 2))
 
 That's it! Let's add this to our animation:
 
@@ -360,14 +357,14 @@ So here it is, our animation. You can see it in this [JSFiddle](http://jsfiddle.
 
 ![Running legs](http://morazor.altervista.org/js13klib/img/run.gif)
 
-It's still not so cool, but the animation looks smooth. There's hope!
+It's still not so cool, but the animation looks smooth and natural. There's hope!
 
 ## Conclusion
 
 I hope I've been clear. Really. I also hope that this may help someone developing something cool :) 
 
-This is not a full guide, there are some features implemented that I didn't write about. For example there's support for playing multiple animations combining them together,  animations at different speeds, animations with an external parameter, chained animations...
+This is not a full guide, there are some features implemented that I didn't write about. For example there's support for playing multiple animations combining together, playing animations at different speeds, animations with an external parameter passed in to the function, chained animations...
 
-But it is supposed to be just an introduction. You can take a look at source code (it's kinda messy sometimes but I've made my best to make it readable and properly commented).
+But it is supposed to be just an introduction. You can take a look at source code (it's kinda messy sometimes but I've made my best to make it readable and properly commented). There's much to be done to make this stuff a skeletal animation library, like proper layer handling or decent tools to edit skeleton and animations.
 
 Anyway: if you find a typo or you have questions, just [tweet me](https://twitter.com/MarcoEmiliozzi).
