@@ -340,7 +340,7 @@ The same things but 1/4 of a loop later. That's it for one of the legs. What abo
     skeleton.bones.leg_1[0].rot = 0.4 + _kneeRot * 0.4;
     skeleton.bones.leg_1[1].rot = 0.4 - _kneeRot * 0.4;
 
-Let's add some details. While running your body will be a bit bent forward. It will also move a bit up and down. But how?
+Let's add some details. While running your body will be a bit bent forward. Your body will also move a bit up and down. Transformation functions usually are used to change rotation of the bones, but can edit any property, so we can edit the y property to let the body move. But how?
 
 When one of your legs pushes on the ground your body will go up, then gravity will pull it down. It will go up fast, slow, go back down accelerating. Then it will be pushed up again and so on. It's just like something bouncing, when it hits the ground his speed just reverses instantly to go up again.
 
@@ -363,8 +363,8 @@ It's still not so cool, but the animation looks smooth and natural. There's hope
 
 I hope I've been clear. Really. I also hope that this may help someone developing something cool :) 
 
-This is not a full guide, there are some features implemented that I didn't write about. For example there's support for playing multiple animations combining together, playing animations at different speeds, animations with an external parameter passed in to the function, chained animations...
+This is not a full guide, there are some features implemented that I didn't write about. For example there's support for playing multiple animations combined together, playing animations at different speeds, animations with an external parameter passed in to the transformation function, chained animations...
 
-But it is supposed to be just an introduction. You can take a look at source code (it's kinda messy sometimes but I've made my best to make it readable and properly commented). There's much to be done to make this stuff a skeletal animation library, like proper layer handling or decent tools to edit skeleton and animations.
+But it is supposed to be just an introduction. You can have a look at source code (it's kinda messy sometimes but I've made my best to make it readable and properly commented). This stuff is not a skeletal animation library, it's missing a lot of features like proper layer handling or decent tools to edit skeleton and animations. But it may be good for other js13k games needing something very barebones or it can be a good start for a more complete library.
 
 Anyway: if you find a typo or you have questions, just [tweet me](https://twitter.com/MarcoEmiliozzi).
